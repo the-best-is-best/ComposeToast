@@ -30,7 +30,7 @@ actual object NativeShowToastCMP {
         currentFrame?.dispose()
 
         val logo = getAppLogo()
-        val duration = if (nativeToastType == NativeToastTypeCMP.SHORT) 2000L else 3500L
+        val duration = nativeToastType.durationMillis
 
         CoroutineScope(Dispatchers.Swing).launch {
             val frame = createToastFrame(msg, logo)
