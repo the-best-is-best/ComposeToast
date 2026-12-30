@@ -38,7 +38,10 @@ kotlin {
     }
     sourceSets.jvmMain.dependencies { implementation(libs.kotlinx.coroutinesSwing) }
     jvmToolchain(21)
-    sourceSets.commonTest.dependencies { implementation(kotlin("test")) }
+    sourceSets.commonTest.dependencies {
+        implementation(kotlin("test"))
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    }
     sourceSets.commonMain.dependencies {
         api(libs.compose.resources)
         implementation(libs.compose.runtime)

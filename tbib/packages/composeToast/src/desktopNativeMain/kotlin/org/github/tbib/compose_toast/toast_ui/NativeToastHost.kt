@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.github.tbib.compose_toast.AdvToastStates
 
@@ -57,24 +56,17 @@ fun NativeToastHost(logo: ImageBitmap? = null, paddingBottom: Int = 20) {
     LaunchedEffect(request) {
         val current = request
         if (current == null) {
-            state.show = false
+            state.dismiss()
             return@LaunchedEffect
         }
         val remaining = current.remainingMillis()
         if (remaining == 0L) {
-            state.show = false
+            state.dismiss()
             NativeToastHostState.mailbox.dismiss(current)
             return@LaunchedEffect
         }
-        state.message = current.message
-        state.duration = remaining
-        state.show = true
-        try {
-            delay(remaining)
-            NativeToastHostState.mailbox.dismiss(current)
-        } finally {
-            state.show = false
-        }
+        state.show(current.message, remaining)
+        NativeToastHostState.mailbox.dismiss(current)
     }
     ToastUi(
         state = state,

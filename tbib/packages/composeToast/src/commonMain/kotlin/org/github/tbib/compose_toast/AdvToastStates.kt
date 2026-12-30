@@ -23,27 +23,42 @@ fun rememberAdvToastStates(): AdvToastStates {
 class AdvToastStates internal constructor(
 
 ) {
-    internal var show by mutableStateOf(false)
+    var show by mutableStateOf(false)
+        private set
+    private var sequence = 0L
+
+    fun dismiss() {
+        sequence++
+        show = false
+    }
+
+    @Composable
+    fun messageText(): String = when (val value = message) {
+        is StringResource -> org.jetbrains.compose.resources.stringResource(value)
+        else -> value.toString()
+    }
     internal var message by mutableStateOf<Any>("")
 
     internal var duration by mutableLongStateOf(3000L)
 
     suspend fun show(message: String, duration: Long = 3000L) {
-        this.show = true
-        this.message = message
-        this.duration = duration
-        delay(duration)
-        this.show = false
-
+        display(message, duration)
     }
 
     suspend fun show(message: StringResource, duration: Long = 3000L) {
+        display(message, duration)
+    }
+
+    private suspend fun display(message: Any, duration: Long) {
+        val current = ++sequence
         this.show = true
         this.message = message
         this.duration = duration
-        delay(duration)
-        this.show = false
-
+        try {
+            delay(duration)
+        } finally {
+            if (sequence == current) show = false
+        }
     }
 
 
